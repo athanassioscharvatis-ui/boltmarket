@@ -77,6 +77,25 @@ button {
     user-select: none;
     -webkit-user-select: none;
   }
+
+  /* Teacher settings dialog: comfortably large touch targets on boards,
+     even where desktop sizing is compact. */
+  dialog button,
+  dialog [role='tab'],
+  dialog input:not([type='checkbox']),
+  dialog select {
+    min-height: 2.875rem !important;
+  }
+
+  dialog [role='radio'] {
+    min-height: 2.75rem !important;
+    min-width: 2.75rem !important;
+  }
+
+  dialog input[type='checkbox'] {
+    min-height: 1.75rem !important;
+    min-width: 1.75rem !important;
+  }
 }
 
 button:focus-visible,

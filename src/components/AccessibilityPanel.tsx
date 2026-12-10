@@ -212,8 +212,8 @@ export function AccessibilityPanel({
 }: AccessibilityPanelProps) {
   const [caregiverOpen, setCaregiverOpen] = useState(false);
   const [teacherModalTab, setTeacherModalTab] = useState<'settings' | 'guide'>('settings');
-  const [settingsSubTab, setSettingsSubTab] = useState<
-    'wallet' | 'list' | 'products' | 'speech'
+  const [openSettingsSection, setOpenSettingsSection] = useState<
+    'wallet' | 'list' | 'products' | 'speech' | null
   >('wallet');
   const dialogRef = useRef<HTMLDialogElement>(null);
   const modalBodyRef = useRef<HTMLDivElement>(null);
@@ -579,6 +579,7 @@ export function AccessibilityPanel({
     if (caregiverOpen && !dialog.open) {
       setOpenListCategory(null);
       setOpenStoreCategory(null);
+      setOpenSettingsSection('wallet');
       setActiveManagePanel('none');
       setConfirmDeleteCategoryId(null);
       setLastCreatedCategoryId(null);
@@ -675,20 +676,50 @@ export function AccessibilityPanel({
     0
   );
 
-  const settingsTabs: Array<{
-    id: 'wallet' | 'list' | 'products' | 'speech';
-    icon: string;
-    label: string;
-  }> = [
-    { id: 'wallet', icon: '👛', label: 'Πορτοφόλι & Κανόνες' },
-    { id: 'list', icon: '📝', label: 'Λίστα & Προϋπολογισμός' },
-    { id: 'products', icon: '🛒', label: 'Προϊόντα & Τιμές' },
-    { id: 'speech', icon: '🔊', label: 'Εκφώνηση' },
-  ];
+  const toggleSettingsSection = (id: 'wallet' | 'list' | 'products' | 'speech') => {
+    setOpenSettingsSection((prev) => {
+      const next = prev === id ? null : id;
+      if (next !== null) {
+        modalBodyRef.current?.scrollTo({ top: 0 });
+      }
+      return next;
+    });
+  };
 
-  const selectSubTab = (tabId: 'wallet' | 'list' | 'products' | 'speech') => {
-    setSettingsSubTab(tabId);
-    modalBodyRef.current?.scrollTo({ top: 0 });
+  const renderSettingsSectionHeader = (
+    id: 'wallet' | 'list' | 'products' | 'speech',
+    icon: string,
+    label: string,
+    status: string
+  ) => {
+    const open = openSettingsSection === id;
+    return (
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => toggleSettingsSection(id)}
+        className={`flex min-h-[3.75rem] w-full items-center justify-between gap-3 rounded-2xl border-2 px-4 py-3 text-left transition sm:min-h-[4rem] sm:px-5 ${
+          open
+            ? 'border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-dark)] shadow-[0_4px_12px_rgba(30,64,175,0.14)]'
+            : 'border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--brand)]/40 hover:bg-[#f4f6fc]'
+        }`}
+      >
+        <span className="flex min-w-0 items-center gap-3 text-[1.1rem] font-black sm:text-[1.18rem]">
+          <span aria-hidden="true" className="text-[1.35rem]">
+            {icon}
+          </span>
+          <span>{label}</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-2.5">
+          <span className="hidden text-[0.92rem] font-extrabold text-[var(--muted)] sm:inline">
+            {status}
+          </span>
+          <span aria-hidden="true" className="text-[1.1rem]">
+            {open ? '▾' : '▸'}
+          </span>
+        </span>
+      </button>
+    );
   };
 
   return (
@@ -940,32 +971,14 @@ export function AccessibilityPanel({
               />
             ) : (
               <>
-                <nav
-                  aria-label="Κατηγορίες ρυθμίσεων"
-                  className="grid grid-cols-1 gap-2 rounded-2xl border border-[var(--line)] bg-[#f8faff] p-2.5 sm:grid-cols-2 xl:grid-cols-4"
-                >
-                  {settingsTabs.map((tab) => {
-                    const active = settingsSubTab === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        aria-current={active ? 'page' : undefined}
-                        onClick={() => selectSubTab(tab.id)}
-                        className={`flex h-full min-h-[2.875rem] items-center justify-center gap-2 rounded-xl border-2 px-3.5 py-2 text-center text-[0.94rem] font-black leading-snug transition ${
-                          active
-                            ? 'border-[var(--brand)] bg-[var(--brand-soft)] text-[var(--brand-dark)] shadow-[0_3px_10px_rgba(30,64,175,0.12)]'
-                            : 'border-[var(--line)] bg-white text-[var(--ink)] hover:border-[var(--brand)]/40 hover:bg-[#f4f6fc]'
-                        }`}
-                      >
-                        <span aria-hidden="true">{tab.icon}</span>
-                        <span>{tab.label}</span>
-                      </button>
-                    );
-                  })}
-                </nav>
+                {renderSettingsSectionHeader(
+                  'wallet',
+                  '👛',
+                  'Πορτοφόλι & Κανόνες',
+                  `Σύνολο: ${formatEuro(customWalletTotal)}`
+                )}
 
-                {settingsSubTab === 'wallet' && (
+                {openSettingsSection === 'wallet' && (
                   <div className="space-y-6">
                     {/* Wallet & Change Rules */}
                     <div className="rounded-2xl border border-[var(--line)] bg-[#f8f9fd] p-5 sm:p-6">
@@ -1147,7 +1160,14 @@ export function AccessibilityPanel({
                   </div>
                 )}
 
-                {settingsSubTab === 'list' && (
+                {renderSettingsSectionHeader(
+                  'list',
+                  '📝',
+                  'Λίστα & Προϋπολογισμός',
+                  shoppingListEnabled ? 'Λίστα: ενεργή' : 'Λίστα: ανενεργή'
+                )}
+
+                {openSettingsSection === 'list' && (
                   <div className="space-y-6">
                     {/* Budget Limit */}
                     <div className="rounded-2xl border border-[var(--line)] bg-[#f8f9fd] p-5 sm:p-6">
@@ -1380,7 +1400,14 @@ export function AccessibilityPanel({
                   </div>
                 )}
 
-                {settingsSubTab === 'products' && (
+                {renderSettingsSectionHeader(
+                  'products',
+                  '🛒',
+                  'Προϊόντα & Τιμές',
+                  `${enabledProductIds.size}/${products.length} ενεργά`
+                )}
+
+                {openSettingsSection === 'products' && (
                   <div className="rounded-2xl border border-[var(--line)] bg-[#f8f9fd] p-5 sm:p-6">
                     <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                       <div>
@@ -2296,7 +2323,14 @@ export function AccessibilityPanel({
                   </div>
                 )}
 
-                {settingsSubTab === 'speech' && (
+                {renderSettingsSectionHeader(
+                  'speech',
+                  '🔊',
+                  'Εκφώνηση',
+                  autoReadEnabled ? 'Αυτόματη ανάγνωση' : 'Χειροκίνητη ανάγνωση'
+                )}
+
+                {openSettingsSection === 'speech' && (
                   <div className="rounded-2xl border border-[var(--line)] bg-[#f8f9fd] p-5 sm:p-6">
                     <h3 className="mt-0 mb-3 text-[1.22rem] font-black text-[var(--ink)] sm:text-[1.28rem]">
                       🔊 Ρυθμίσεις εκφώνησης
