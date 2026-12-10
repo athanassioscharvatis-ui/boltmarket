@@ -60,6 +60,25 @@ button {
   cursor: pointer;
 }
 
+/* Touch devices (tablets, interactive boards): kill tap delays, tap flashes,
+   and accidental double-tap zoom on rapid presses. */
+@media (pointer: coarse) {
+  button,
+  input,
+  select,
+  summary,
+  [role='button'] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  [role='button'] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
